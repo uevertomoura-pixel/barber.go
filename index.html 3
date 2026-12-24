@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barber Go — barbearia delivery em Feira de Santana</title>
+<style>
+:root{--ink:#22262b;--paper:#fcfcfb;--card:#fff;--line:#dedcd8;--mute:#5c6066;--red:#22262b;--blue:#22262b;--ok:#216a45;--warn:#805300}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.65 "Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--paper);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.bar{max-width:880px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 16px}
+.logo{font-weight:700;font-size:1.1rem;letter-spacing:.14em;text-transform:uppercase}
+nav{display:flex;gap:16px;overflow-x:auto;max-width:100%}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:6px 0;cursor:pointer;font:inherit;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--ink)}
+main{max-width:880px;margin:auto;padding:40px 24px 80px}
+section.page{display:none}section.page.on{display:block}
+.hero h1{font-size:clamp(2rem,5.5vw,2.9rem);line-height:1.15;letter-spacing:-.02em;max-width:18ch}
+.hero p{color:var(--mute);margin:20px 0 32px;max-width:52ch}
+.cena{margin-top:56px}
+.cena img{width:100%;max-width:440px;display:block;margin:auto}
+.cena figcaption{max-width:440px;margin:8px auto 0;color:var(--mute);font-size:.9rem}
+.foto{background:#eeedeb;aspect-ratio:4/5;display:flex;align-items:flex-end;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto span{padding:14px;font-size:.82rem;color:#555}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:640px){.fotos{grid-template-columns:1fr}}
+h2{font-size:1.25rem;margin:72px 0 20px}h3{font-size:1rem;margin-bottom:4px}
+.menu{border-top:1px solid var(--ink)}
+.item{display:flex;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.price{font-weight:700;white-space:nowrap}
+.texto{max-width:60ch}.texto p{margin-bottom:10px}
+.card{border:1px solid var(--line);padding:18px;margin-bottom:12px}
+.mute{color:var(--mute);font-size:.9rem}
+.btn{display:inline-block;border:1px solid var(--ink);border-radius:2px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;background:var(--ink);color:#fff;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.sm{padding:7px 12px;font-size:.88rem}.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
+label{display:block;font-weight:700;font-size:.88rem;margin:14px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid #bbb;border-radius:2px;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:auto;margin-right:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #bbb;background:#fff;color:var(--ink);border-radius:2px;padding:8px 12px;cursor:pointer;font:inherit}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.two{display:grid;gap:16px;grid-template-columns:1.5fr 1fr;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.row{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.total{border-top:1px solid var(--ink);margin-top:8px;padding-top:8px;font-weight:700;font-size:1.15rem}
+.tag{display:inline-block;font-size:.8rem;font-weight:700}
+.tag.aguardando{color:var(--warn)}.tag.concluido{color:var(--ok)}.tag.cancelado{color:#a12a22}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.selfies{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.selfies label{border:1px dashed #999;text-align:center;padding:8px;min-height:90px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;margin:0;font-size:.8rem}
+.selfies input{position:absolute;opacity:0;width:1px;height:1px}
+.selfies label:focus-within{outline:3px solid #2f6fdb}
+.thumb{width:100%;max-width:90px;aspect-ratio:1;object-fit:cover;display:block;margin:4px auto}
+.faces{display:flex;gap:6px}.faces img{width:64px;height:64px;object-fit:cover}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px}
+.kpis div{border-top:2px solid var(--ink);padding:10px 0}.kpis b{display:block;font-size:1.5rem}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:7px;border-bottom:1px solid var(--line)}
+td input{min-width:80px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;max-width:92%;display:none;z-index:9}
+.demo{font-size:.78rem;text-align:center;padding:6px 12px;background:#f2f2f2;color:#555}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:.85rem;padding:24px;text-align:center}
+[hidden]{display:none!important}
+
+:root{--red:#c8102e;--blue:#0b4ea2;--paper:#fbfbf9}
+header{border-top:4px solid var(--blue)}
+.logo span{color:var(--red)}
+nav button.on{border-color:var(--red)}
+.btn{background:var(--red);border-color:var(--red)}
+.btn:hover{background:#a50d26}
+.btn.ghost{background:#fff;border-color:var(--blue);color:var(--blue)}
+.btn.ghost:hover{background:#eef4fc}
+.btn.alt{background:var(--blue);border-color:var(--blue)}
+.chip.on{background:var(--blue);border-color:var(--blue)}
+.price{color:var(--blue);font-size:1.1rem}
+h2::before{content:"";display:block;width:40px;height:3px;background:var(--red);margin-bottom:12px}
+.menu{border-top:2px solid var(--blue)}
+.total{border-color:var(--blue)}
+.kpis div{border-color:var(--blue)}
+.provas{list-style:none;display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:.9rem;color:var(--mute)}
+.provas li{border-left:3px solid var(--red);padding-left:8px}
+@media(min-width:761px){.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:0 40px;align-items:center}.hero .cena{grid-column:2;grid-row:1;margin:0}.hero .provas{grid-column:1/-1}}
+
+:root{color-scheme:dark;--paper:#0f1115;--card:#171a20;--ink:#eef0f3;--mute:#a7adb8;--line:#2a2f38;--red:#d7172f;--blue:#1c64d1;--link:#78aefc;--ok:#5fd39a;--warn:#f0b657}
+header,.card,.chip,.selfies label{background:var(--card)}
+header{border-top-color:var(--blue)}
+input,select,textarea{background:var(--card);border-color:#444b57}
+.chip{border-color:#444b57}.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn{color:#fff}
+.btn.ghost,.btn.ghost:hover{background:transparent;border-color:var(--link);color:var(--link)}
+.btn.ghost:hover{background:#1a2333}
+.price,.tag.aceito,.tag.caminho{color:var(--link)}
+.tag.cancelado{color:#ff8087}
+.logo span{color:#ff4d5e}
+.demo{background:#1b1e25;color:var(--mute)}
+#toast{background:#eef0f3;color:#0f1115}
+section.page>h2:first-child{margin-top:0}
+.relato{border-left:3px solid var(--red);padding-left:18px;font-size:1.1rem}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="logo">Barber <span>Go</span></div>
+<nav id="nav"></nav>
+</div></header>
+<div class="demo">Versão de demonstração: os dados ficam somente neste navegador. Não use selfies nem dados de clientes reais.</div>
+<main>
+
+<section class="page" id="entrar">
+<h2>Acesso restrito</h2>
+<form id="fl" class="card" style="max-width:360px">
+<label for="lu">Usuário</label><input id="lu" autocomplete="username">
+<label for="ls">Senha</label><input id="ls" type="password" autocomplete="current-password">
+<div class="acts"><button class="btn">Entrar</button></div>
+<p class="mute">Acesso de demonstração para avaliação.</p>
+</form>
+</section>
+
+<section class="page" id="inicio">
+<div class="hero">
+<div>
+<h1>Corte e barba na sua casa, em Feira de Santana.</h1>
+<p>Escolha o dia e o horário. O barbeiro leva o material até o seu endereço.</p>
+<div class="acts"><button class="btn" data-go="agendar">Agendar</button><a class="btn ghost" href="https://wa.me/5575982904305" target="_blank" rel="noopener">WhatsApp</a></div>
+</div>
+<div class="cena" id="cena"></div>
+<ul class="provas"><li>Parceiros aprovados antes de atender</li><li>Preço na tela antes de confirmar</li><li>Selfie de cliente e barbeiro</li></ul>
+</div>
+<h2>Preços</h2><div class="menu" id="vitrine"></div>
+<div id="galeria" hidden><h2>O trabalho</h2><div class="fotos"><div class="foto" data-foto="1"></div><div class="foto" data-foto="2"></div><div class="foto" data-foto="3"></div></div></div>
+<h2>Sobre a Barber Go</h2>
+<div class="texto"><p>A Barber Go é uma plataforma de barbearia em domicílio que conecta clientes a barbeiros parceiros em Feira de Santana.</p>
+<p>Antes de receber pedidos, cada parceiro envia cadastro e selfies e passa por aprovação. Ao agendar, o cliente vê os horários livres e o valor, e o pedido segue para o parceiro disponível mais próximo.</p></div>
+<h2>Antes de agendar</h2>
+<div class="texto"><p>O deslocamento é cobrado por quilômetro. Cliente e barbeiro enviam três selfies para identificação. Depois que o barbeiro aceita, quem cancela paga uma compensação.</p></div>
+<div class="acts"><button class="btn" data-go="agendar">Agendar horário</button><button class="btn ghost" data-go="barbeiro">Sou barbeiro e quero atender</button></div>
+</section>
+
+<section class="page" id="agendar">
+<h2>Agendar atendimento</h2>
+<div class="card" id="fid"></div>
+<div class="two">
+<form id="f" class="card" novalidate>
+<label>Serviços</label><div class="chips" id="svcs"></div>
+<label for="bairro">Bairro em Feira de Santana</label><select id="bairro"></select>
+<button type="button" class="btn ghost sm" id="gps" style="margin-top:8px">Usar minha localização</button> <span class="mute" id="gpsmsg"></span>
+<label for="rua">Rua, número e ponto de referência</label><input id="rua" autocomplete="street-address">
+<label for="data">Data</label><input type="date" id="data">
+<label>Horários livres</label><div class="chips" id="slots"></div>
+<div id="cadInfo"></div>
+<div id="cad">
+<label for="nome">Seu nome</label><input id="nome" autocomplete="name">
+<label for="tel">WhatsApp com DDD</label><input id="tel" inputmode="tel" autocomplete="tel">
+<label for="cpf">CPF</label><input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><p class="mute">Demonstração: use dados fictícios, como o CPF 529.982.247-25.</p>
+<label>Selfie do cadastro (só na primeira vez)</label><div class="selfies" id="selC"></div>
+</div>
+<label for="pag">Forma de pagamento</label><select id="pag"><option>Pix</option><option>Link de pagamento (cartão)</option><option>Dinheiro</option></select>
+<label><input type="checkbox" id="ok">Aceito a política de cancelamento e o uso do CPF e das selfies só para verificar minha identidade.</label>
+<p class="mute" id="politica"></p>
+<div class="acts"><button class="btn">Confirmar pedido</button></div>
+</form>
+<div class="card"><h3>Resumo</h3><div id="resumo"></div></div>
+</div>
+<h2>Meus pedidos</h2><div id="meus"></div>
+</section>
+
+<section class="page" id="barbeiro">
+<h2>Painel do parceiro</h2>
+<label for="eu">Entrar como</label><select id="eu"></select>
+<div id="painelB"></div>
+<h2>Quero ser parceiro</h2>
+<form id="fp" class="card" novalidate>
+<label for="pn">Nome completo</label><input id="pn">
+<label for="pt">WhatsApp</label><input id="pt" inputmode="tel">
+<label for="pb">Bairro base</label><select id="pb"></select>
+<label>Selfie de verificação</label><div class="selfies" id="selB"></div>
+<label><input type="checkbox" id="pok">Aceito a política de cancelamento e a verificação por selfie.</label>
+<div class="acts"><button class="btn alt">Enviar cadastro</button></div>
+</form>
+</section>
+
+<section class="page" id="suporte">
+<h2>Suporte</h2>
+<div class="chips"><button type="button" class="chip" data-aba="cliente">Sou cliente</button><button type="button" class="chip" data-aba="barbeiro">Sou barbeiro</button></div>
+<form id="fs" class="card" style="margin-top:12px" novalidate>
+<div id="squem"></div>
+<label for="sassunto">Assunto</label><select id="sassunto"><option>Agendamento</option><option>Pagamento</option><option>Cancelamento</option><option>Higienização</option><option>Fidelidade</option><option>Cadastro e selfie</option><option>Outro</option></select>
+<label for="sped">Atendimento relacionado (opcional)</label><select id="sped"></select>
+<label for="smsg">Mensagem</label><textarea id="smsg" rows="3" maxlength="500"></textarea>
+<div class="acts"><button class="btn">Abrir chamado</button></div>
+</form>
+<h2>Meus chamados e histórico</h2><div id="slista"></div>
+</section>
+
+<section class="page" id="gestao"><h2>Gestão</h2><div id="adm"></div></section>
+</main>
+<footer>Barber Go · Feira de Santana/BA · Instagram @barbeiro.express</footer>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const toMin=t=>{const[a,b]=t.split(':');return +a*60+ +b};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const br=d=>d.split('-').reverse().join('/');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+// Coordenadas aproximadas dos bairros
+const BAIRROS={'Centro':[-12.2578,-38.9598],'Kalilândia':[-12.2535,-38.963],'Ponto Central':[-12.25,-38.951],'Capuchinhos':[-12.253,-38.945],'Santa Mônica':[-12.262,-38.937],'SIM':[-12.255,-38.92],'Brasília':[-12.268,-38.95],'Muchila':[-12.276,-38.97],'Tomba':[-12.29,-38.95],'Cidade Nova':[-12.233,-38.945],'Campo Limpo':[-12.225,-38.97],'Mangabeira':[-12.235,-38.925],'Queimadinha':[-12.245,-38.97],'Sobradinho':[-12.252,-38.975],'Jardim Acácia':[-12.265,-38.933],'Papagaio':[-12.22,-38.93],'Feira X':[-12.285,-38.93],'George Américo':[-12.225,-38.985],'Aviário':[-12.295,-38.935]};
+const NOMES={corte:'Corte',barba:'Barba',pig:'Pigmentação',sob:'Sobrancelha',protese:'Prótese capilar'};
+const PADRAO={cfg:{km:1,multa:30,pix:'',link:'',precos:{'corte':30,'barba':30,'pig':13,'sob':7,'protese':150,'barba+corte':55,'corte+sob':35,'barba+sob':35,'corte+pig':40,'barba+pig':40,'barba+corte+pig':70,'barba+corte+pig+sob':75},dur:{corte:45,barba:30,pig:20,sob:10,protese:90}},
+barbeiros:[{id:'ueverton',nome:'Ueverton',tel:'75982904305',bairro:'Centro',dias:[0,1,2,3,4,5,6],ini:'14:00',fim:'20:00',folgas:[],status:'ativo',adv:0,fotos:[]}],
+pedidos:[],bloqueios:[],chamados:[],fotosSite:[]};
+const KEY='barbergo-v1';
+let memoria=null;
+function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return memoria||structuredClone(PADRAO)}
+let db=load();
+function save(){memoria=db;try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast('Sem espaço para salvar neste navegador: os dados valem só até fechar a página.');return false}}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',4500)}
+
+/* preço, duração, rota */
+function preco(itens){ // menor preço combinando a tabela de combos
+ if(!itens.length)return 0;const set=[...itens].sort();let best=Infinity;
+ for(const[k,v]of Object.entries(db.cfg.precos)){const p=k.split('+');if(p.includes(set[0])&&p.every(x=>set.includes(x)))best=Math.min(best,v+preco(set.filter(x=>!p.includes(x))))}
+ return best}
+function duracao(itens){const d=db.cfg.dur;let t=itens.reduce((s,i)=>s+d[i],0);if(itens.includes('corte')&&itens.includes('barba'))t-=d.corte+d.barba-60;return t}
+function km(a,b){const r=x=>x*Math.PI/180;const h=Math.sin(r(b[0]-a[0])/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(r(b[1]-a[1])/2)**2;return 2*6371*Math.asin(Math.sqrt(h))*1.35}
+const minutos=d=>Math.ceil(d/25*60)+5;
+const ATIVOS=['aguardando','aceito','caminho'];
+function livre(b,data,ini,dur,local,ignorar){
+ if(b.status!=='ativo')return false;
+ if(!b.dias.includes(new Date(data+'T12:00').getDay())||b.folgas.includes(data))return false;
+ if(ini<toMin(b.ini)||ini+dur>toMin(b.fim))return false;
+ const ida=minutos(km(BAIRROS[b.bairro],local)), agora=new Date();
+ if(data<iso(agora)||(data===iso(agora)&&ini<agora.getHours()*60+agora.getMinutes()+ida))return false;
+ if(db.bloqueios.some(x=>x.barbeiro===b.id&&x.data===data&&ini<toMin(x.ate)&&ini+dur>toMin(x.de)))return false;
+ return db.pedidos.filter(p=>p.barbeiro===b.id&&p.data===data&&p.id!==ignorar&&ATIVOS.includes(p.status)).every(p=>{
+  const t=minutos(km(local,p.coord));return ini+dur+t<=p.ini||p.ini+p.dur+t<=ini})}
+function candidatos(data,ini,dur,local,excluir=[],ignorar){
+ return db.barbeiros.filter(b=>!excluir.includes(b.id)&&livre(b,data,ini,dur,local,ignorar)).map(b=>({b,km:km(BAIRROS[b.bairro],local)})).sort((a,c)=>a.km-c.km)}
+
+/* selfies */
+const fotos={C:[],B:[]}, POSES=['Frente','Perfil esquerdo','Perfil direito'];
+function selfieUI(g){$('#sel'+g).innerHTML=POSES.map((p,i)=>`<label>${fotos[g][i]?`<img class="thumb" alt="${p}" src="${fotos[g][i]}">`:''}${p}<input type="file" accept="image/*" capture="user" data-f="${g}${i}"></label>`).join('')}
+function reduzir(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=240;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.7))};im.onerror=no;im.src=u})}
+function ampliar(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.75))};im.onerror=no;im.src=u})}
+const completas=g=>[0,1,2].every(i=>fotos[g][i]);
+
+/* agendamento */
+let sel={itens:['corte'],hora:null,gps:null};
+const local=()=>sel.gps||BAIRROS[$('#bairro').value];
+function cpfOk(v){const n=v.replace(/\D/g,'');if(n.length!==11||/^(\d)\1+$/.test(n))return false;return [9,10].every(t=>{let x=0;for(let i=0;i<t;i++)x+=+n[i]*(t+1-i);return (x*10%11)%10===+n[t]})}
+const cpfOculto=v=>{const n=v.replace(/\D/g,'');return `***.${n.slice(3,6)}.${n.slice(6,9)}-**`};
+const HIGIENE=['Lâminas, navalhas e máquinas higienizadas com álcool 70%','Lâmina descartável nova na navalha','Máquinas lubrificadas','Luvas calçadas para o atendimento'];
+const PREMIOS=['Pigmentação','Sobrancelha'];let premio='';
+function fidelidade(){const meus=db.pedidos.filter(p=>p.meu&&db.cliente&&p.cliente===db.cliente.cpf);
+ const cortes=meus.filter(p=>p.status==='concluido'&&p.itens.includes('corte')).length+(db.cortesTeste||0);
+ const livres=Math.floor(cortes/10)-meus.filter(p=>p.brinde&&p.status!=='cancelado').length;
+ return{cortes,livres:Math.max(0,livres)}}
+function renderFid(){const e=$('#fid');e.hidden=db.cfg.fid===false;const f=fidelidade();
+ e.innerHTML=`<h3>Programa de fidelidade</h3><p>A cada 10 cortes concluídos, você ganha <b>um serviço grátis, à sua escolha: pigmentação ou sobrancelha</b>.</p><progress max="10" value="${f.cortes%10}" style="width:100%" aria-label="cortes para o próximo brinde"></progress><p class="mute">${f.cortes} corte(s) concluído(s). ${f.livres?'<b>Você tem um brinde. Escolha abaixo antes de confirmar o pedido.</b>':'Faltam '+(10-f.cortes%10)+' para o próximo brinde.'}</p>${f.livres?`<div class="chips" role="group" aria-label="Escolha o brinde">${PREMIOS.map(n=>`<button type="button" class="chip ${premio===n?'on':''}" aria-pressed="${premio===n}" data-premio="${n}">${n} (grátis)</button>`).join('')}</div>`:''}`}
+function renderForm(){
+ const cl=db.cliente;$('#cad').hidden=!!cl;
+ $('#cadInfo').innerHTML=cl?`<label>Seu cadastro</label><p>${esc(cl.nome)} · CPF ${cpfOculto(cl.cpf)} <button type="button" class="btn sm ghost" id="trocar">Trocar</button></p>`:'';
+ $('#svcs').innerHTML=Object.entries(NOMES).map(([k,n])=>`<button type="button" class="chip ${sel.itens.includes(k)?'on':''}" aria-pressed="${sel.itens.includes(k)}" data-svc="${k}">${n}</button>`).join('');
+ const dur=duracao(sel.itens),data=$('#data').value,hs=[];
+ if(data&&sel.itens.length)for(let m=0;m<1440;m+=30)if(candidatos(data,m,dur,local()).length)hs.push(m);
+ if(!hs.includes(sel.hora))sel.hora=null;
+ $('#slots').innerHTML=hs.map(m=>`<button type="button" class="chip ${m===sel.hora?'on':''}" data-hora="${m}">${hm(m)}</button>`).join('')||'<span class="mute">Nenhum horário livre. Tente outra data ou serviço.</span>';
+ const c=sel.hora!=null?candidatos(data,sel.hora,dur,local())[0]:null, p=preco(sel.itens), d=c?Math.round(c.km*10)/10:null, taxa=c?d*db.cfg.km:0;
+ $('#resumo').innerHTML=`<div class="row"><span>${sel.itens.map(i=>NOMES[i]).join(' + ')||'Escolha um serviço'}</span><b>${brl(p)}</b></div>
+ <div class="row"><span>Deslocamento ${c?'('+d.toLocaleString('pt-BR')+' km)':''}</span><b>${c?brl(taxa):'—'}</b></div>
+ <div class="row total"><span>Total</span><span>${c?brl(p+taxa):'—'}</span></div>
+ <p class="mute">Duração estimada: até ${dur} min.${c?` Barbeiro: ${esc(c.b.nome)}, chega em cerca de ${minutos(c.km)} min a partir da base.`:' Escolha um horário para calcular.'}</p>
+ <p class="mute">Distância e tempo são estimados a partir do bairro, sem trânsito ao vivo.</p>`;
+ $('#politica').textContent=`Antes de o barbeiro aceitar, o cancelamento é livre. Depois, quem cancelar paga ${db.cfg.multa}% do valor do serviço como compensação à outra parte; o barbeiro também recebe advertência.`}
+
+const ST={aguardando:'Aguardando barbeiro',aceito:'Aceito',caminho:'A caminho',concluido:'Concluído',cancelado:'Cancelado'};
+function cartao(p,papel){
+ const b=db.barbeiros.find(x=>x.id===p.barbeiro);let a='';
+ const bt=(act,txt,cls='')=>`<button class="btn sm ${cls}" data-act="${act}" data-id="${p.id}">${txt}</button>`;
+ if(papel==='b'){
+  if(p.status==='aguardando')a=bt('aceitar','Aceitar','alt')+bt('recusar','Recusar');
+  if(p.status==='aceito')a=`<div style="width:100%"><label>Selfie deste atendimento (obrigatória)</label>${p.selfieB?`<img class="thumb" style="margin:0 0 8px" alt="sua selfie" src="${esc(p.selfieB)}">`:''}<input type="file" accept="image/*" capture="user" data-selfieb="${p.id}"></div>`+bt('sair','Estou a caminho','alt')+bt('cancelarB','Cancelar (penalidade)');
+  if(p.status==='caminho')a=(p.higiene?`<p style="width:100%">Higienização confirmada. O cliente foi avisado. <a target="_blank" rel="noopener" href="https://wa.me/55${esc(p.tel.replace(/\D/g,''))}?text=${encodeURIComponent('Barber Go: os materiais foram higienizados para o seu atendimento.')}">Enviar também pelo WhatsApp</a></p>`+bt('concluir','Concluir atendimento','alt'):`<fieldset style="width:100%;border:0"><legend><b>Higienize antes de começar</b></legend>${HIGIENE.map(h=>`<label style="font-weight:400"><input type="checkbox" class="hig">${h}</label>`).join('')}</fieldset>`+bt('higiene','Confirmar higienização','alt'))+bt('cancelarB','Cancelar (penalidade)')}
+ if(papel==='c'){
+  if(ATIVOS.includes(p.status))a=bt('cancelarC','Cancelar pedido');
+  if(p.status!=='cancelado'&&p.pag.startsWith('Link')&&/^https:\/\//.test(db.cfg.link))a+=`<a class="btn sm alt" target="_blank" rel="noopener" href="${esc(db.cfg.link)}">Pagar ${brl(p.total)}</a>`;
+  if(p.status!=='cancelado'&&p.pag==='Pix'&&db.cfg.pix)a+=`<span class="mute">Chave Pix: <b>${esc(db.cfg.pix)}</b></span>`}
+ if(papel==='a'&&ATIVOS.includes(p.status))a=bt('cancelarA','Cancelar pela gestão (sem multa)');
+ const wa=(tel,t)=>`<a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/55${esc(tel.replace(/\D/g,'').replace(/^55(?=\d{11})/,''))}">${t}</a>`;
+ if(p.status!=='cancelado'){if(papel==='c'&&b&&p.status!=='aguardando')a+=wa(b.tel,'WhatsApp do barbeiro');if(papel!=='c')a+=wa(p.tel,'WhatsApp do cliente')}
+ const aviso=papel==='c'&&p.status!=='cancelado'?(p.selfieB?`<p><b>Quem vai atender você:</b></p><img class="thumb" style="margin:0 0 8px" alt="selfie do barbeiro neste atendimento" src="${esc(p.selfieB)}">`:'')+(p.higiene?`<p role="status" style="border-left:3px solid var(--ok);padding-left:10px;margin:8px 0"><b>Materiais higienizados.</b> ${esc(b?b.nome:'O barbeiro')} confirmou a limpeza com álcool 70% e o uso de luvas, às ${esc(p.higiene)}.</p>`:''):'';
+ let aval='';
+ if(p.status==='concluido'){
+  if(p.nota)aval=`<p><span aria-label="nota ${p.nota} de 5">${'★'.repeat(p.nota)}${'☆'.repeat(5-p.nota)}</span> ${esc(p.coment||'')}</p>`;
+  else if(papel==='c')aval=`<div><label>Como foi o atendimento?</label><select class="nota"><option value="">Escolha a nota</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${n} - ${['Muito ruim','Ruim','Regular','Bom','Ótimo'][n-1]}</option>`).join('')}</select><label>Comentário (opcional)</label><textarea class="coment" rows="2" maxlength="300"></textarea><div class="acts"><button class="btn sm" data-act="avaliar" data-id="${p.id}">Enviar avaliação</button></div></div>`}
+ const mimo=p.brinde?`<p><b>Brinde de fidelidade:</b> ${esc(p.brinde)} (sem custo)</p>`:'';
+ return `<div class="card">${aviso}<span class="tag ${p.status}">${ST[p.status]}</span> <b>${br(p.data)} às ${hm(p.ini)}</b>
+ <p>${p.itens.map(i=>NOMES[i]).join(' + ')} · <b>${brl(p.total)}</b> (deslocamento ${brl(p.taxa)}) · ${esc(p.pag)}</p>
+ <p class="mute">${esc(p.nome)}${papel==='a'&&p.cpf?' · CPF '+esc(p.cpf):''} · ${esc(p.rua)}, ${esc(p.bairro)} · Barbeiro: ${esc(b?b.nome:'—')}${p.obs?' · '+esc(p.obs):''}</p>
+ ${mimo}${aval}
+ ${papel!=='c'?`<div class="faces">${p.fotos.map(f=>`<img alt="selfie do cliente" src="${esc(f)}">`).join('')}</div>`:''}
+ <div class="acts">${a}</div></div>`}
+const lista=(arr,papel,vazio)=>arr.sort((a,b)=>(a.data+hm(a.ini)).localeCompare(b.data+hm(b.ini))).map(p=>cartao(p,papel)).join('')||`<p class="mute">${vazio}</p>`;
+
+function media(id){const n=db.pedidos.filter(p=>p.barbeiro===id&&p.nota).map(p=>p.nota);return n.length?`Nota ${(n.reduce((a,b)=>a+b,0)/n.length).toLocaleString('pt-BR',{maximumFractionDigits:1})} (${n.length} avaliação(ões))`:'Sem avaliações'}
+function renderBarbeiro(){
+ const s=$('#eu'),atual=s.value;
+ const ativos=db.barbeiros.filter(b=>b.status==='ativo');
+ s.innerHTML=ativos.map(b=>`<option value="${b.id}">${esc(b.nome)}</option>`).join('');
+ if(ativos.some(b=>b.id===atual))s.value=atual;
+ const b=db.barbeiros.find(x=>x.id===s.value);if(!b){$('#painelB').innerHTML='';return}
+ const novos=db.pedidos.filter(p=>p.barbeiro===b.id&&p.status==='aguardando').length;
+ $('#painelB').innerHTML=`<p style="margin:10px 0"><b>${novos}</b> solicitação(ões) nova(s) · <b>${b.adv}</b> advertência(s) · ${media(b.id)}</p>
+ ${lista(db.pedidos.filter(p=>p.barbeiro===b.id),'b','Nenhum pedido ainda.')}
+ <div class="card"><h3>Minha disponibilidade</h3><label>Dias de atendimento</label><div class="chips">${DIAS.map((d,i)=>`<button class="chip ${b.dias.includes(i)?'on':''}" data-dia="${i}">${d}</button>`).join('')}</div>
+ <label>Início do turno</label><input type="time" data-b="ini" value="${b.ini}"><label>Fim do turno</label><input type="time" data-b="fim" value="${b.fim}">
+ <label>Bairro base</label><select data-b="bairro">${Object.keys(BAIRROS).map(n=>`<option ${n===b.bairro?'selected':''}>${n}</option>`).join('')}</select>
+ <label>Adicionar folga</label><input type="date" data-b="folga"><div class="acts">${b.folgas.map(f=>`<button class="chip" data-folga="${f}">${br(f)} ✕</button>`).join('')}</div></div>`}
+
+function renderAdm(){
+ const c=db.cfg,ok=db.pedidos.filter(p=>p.status==='concluido');
+ $('#adm').innerHTML=`<div class="kpis"><div><b>${db.pedidos.filter(p=>p.status==='aguardando').length}</b>aguardando</div><div><b>${db.pedidos.filter(p=>ATIVOS.includes(p.status)).length}</b>em aberto</div><div><b>${ok.length}</b>concluídos</div><div><b>${brl(ok.reduce((s,p)=>s+p.total,0))}</b>faturado</div></div>
+ <h2>Solicitações</h2>${lista([...db.pedidos],'a','Os pedidos aparecem aqui assim que o cliente confirma.')}
+ <h2>Atendimentos de suporte</h2><p class="mute">${(db.chamados||[]).filter(x=>x.status==='aberto').length} aguardando resposta</p>${[...(db.chamados||[])].reverse().map(x=>chamadoCard(x,'adm')).join('')||'<p class="mute">Nenhum chamado.</p>'}
+ <h2>Equipe</h2>${db.barbeiros.map(b=>`<div class="card"><b>${esc(b.nome)}</b> <span class="tag">${b.status}</span><p class="mute">${esc(b.tel)} · ${esc(b.bairro)} · ${b.adv} advertência(s) · ${media(b.id)}</p><div class="faces">${b.fotos.map(f=>`<img alt="selfie do parceiro" src="${esc(f)}">`).join('')}</div>
+ <div class="acts">${b.status!=='ativo'?`<button class="btn sm alt" data-eq="ativo" data-id="${b.id}">${b.status==='pendente'?'Aprovar':'Reativar'}</button>`:`<button class="btn sm" data-eq="suspenso" data-id="${b.id}">Suspender</button>`}</div></div>`).join('')}
+ <h2>Vagas: bloquear horário</h2><div class="card"><label>Barbeiro</label><select id="xq">${db.barbeiros.map(b=>`<option value="${b.id}">${esc(b.nome)}</option>`).join('')}</select><label>Data</label><input type="date" id="xd"><label>Das</label><input type="time" id="xa" value="14:00"><label>Até</label><input type="time" id="xb" value="15:00"><div class="acts"><button class="btn sm alt" id="bloq">Bloquear</button></div>
+ <div class="acts">${db.bloqueios.map((x,i)=>`<button class="chip" data-unbloq="${i}">${esc(db.barbeiros.find(b=>b.id===x.barbeiro)?.nome)} · ${br(x.data)} ${x.de}–${x.ate} ✕</button>`).join('')}</div></div>
+ <h2>Fidelidade</h2><div class="card"><label><input type="checkbox" data-fid ${c.fid===false?'':'checked'}>Programa ativo</label><p class="mute">Brinde a cada 10 cortes: o cliente escolhe pigmentação ou sobrancelha.</p><div class="acts"><button class="btn sm ghost" id="simular">Teste: somar 9 cortes fictícios</button></div></div>
+ <h2>Fotos do site</h2><div class="card"><p class="mute">Na demonstração, use apenas imagens fictícias.</p>${FOTOS.map(([n,d],i)=>`<label>${n}</label><p class="mute">${d}</p><input type="file" accept="image/*" data-site="${i}">`).join('')}</div>
+ <h2>Preços e regras</h2><div class="card"><div class="scroll"><table><tr><th>Serviço ou combo</th><th>Preço (R$)</th></tr>${Object.entries(c.precos).map(([k,v])=>`<tr><td>${k.split('+').map(i=>NOMES[i]).join(' + ')}</td><td><input type="number" min="0" data-preco="${k}" value="${v}"></td></tr>`).join('')}</table></div>
+ <label>Taxa por km (R$)</label><input type="number" min="0" step="0.1" data-cfg="km" value="${c.km}"><label>Compensação por cancelamento (%)</label><input type="number" min="0" max="100" data-cfg="multa" value="${c.multa}">
+ <label>Chave Pix</label><input data-cfg="pix" value="${esc(c.pix)}"><label>Link de pagamento (https://…)</label><input data-cfg="link" value="${esc(c.link)}"></div>`}
+
+function renderVitrine(){
+ $('#vitrine').innerHTML=[['Corte',['corte'],'30 a 45 min'],['Barba',['barba'],'cerca de 30 min'],['Corte e barba',['corte','barba'],'30 a 60 min'],['Pigmentação',['pig'],'cerca de 20 min'],['Sobrancelha',['sob'],'cerca de 10 min'],['Prótese capilar',['protese'],'cerca de 90 min']].map(([n,i,t])=>`<div class="item"><div><h3>${n}</h3><span class="mute">${t}</span></div><span class="price">${brl(preco(i))}</span></div>`).join('')+`<p class="mute" style="padding-top:10px">Deslocamento: ${brl(db.cfg.km)} por km.</p>`}
+const FOTOS=[['Foto principal','Barbeiro finalizando um corte na sala do cliente, luz natural da janela, câmera na altura dos olhos.'],['Degradê','Close lateral de um degradê recém-feito, fundo simples, sem filtro.'],['Barba','Mãos fazendo o contorno da barba com navalha, foco na lâmina.'],['Material','Maleta aberta com máquinas, tesouras e pentes sobre uma mesa, vista de cima.']];
+const CENA='Fim de tarde, na sala de casa. O cliente está sentado perto da janela, com a capa sobre os ombros. O barbeiro acerta o degradê com a máquina; na mesa ao lado, a tesoura, o pente e a navalha sobre uma toalha limpa.';
+function renderFotos(){const f=db.fotosSite||[];
+ $('#cena').innerHTML=f[0]?`<img src="${esc(f[0])}" alt="Foto do atendimento">`:`<p class="relato">${CENA}</p>`;
+ $('#galeria').hidden=!f.slice(1).some(Boolean);
+ $$('[data-foto]').forEach(e=>{const i=+e.dataset.foto;e.hidden=!f[i];e.innerHTML=f[i]?`<img src="${esc(f[i])}" alt="${FOTOS[i][1]}">`:''})}
+let aba='cliente';
+const SUP='5575982904305', CH={aberto:'Aberto',respondido:'Respondido',encerrado:'Encerrado'};
+const fone=t=>'55'+t.replace(/\D/g,'').replace(/^55(?=\d{11})/,'');
+const agoraTxt=()=>new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const resumoPed=p=>p?`${br(p.data)} às ${hm(p.ini)}, ${p.itens.map(i=>NOMES[i]).join(' + ')}`:'';
+function chamadoCard(c,papel){
+ const ref=resumoPed(db.pedidos.find(p=>p.id===c.pedido));
+ const texto=papel==='adm'?`Olá, ${c.nome}! Aqui é o suporte da Barber Go, sobre o chamado #${c.num} (${c.assunto}).`:`Olá! Sou ${c.nome} (${c.tipo}). Preciso de ajuda com o chamado #${c.num}: ${c.assunto}.${ref?' Atendimento: '+ref+'.':''}`;
+ const wa=`https://wa.me/${papel==='adm'?fone(c.tel):SUP}?text=${encodeURIComponent(texto)}`;
+ return `<div class="card"><b>#${c.num} · ${esc(c.assunto)}</b> <span class="tag">${CH[c.status]}</span><p class="mute">${esc(c.nome)} (${c.tipo})${ref?' · '+esc(ref):''}</p>
+ ${c.msgs.map(m=>`<p style="border-left:3px solid ${m.de==='Suporte'?'var(--blue)':'var(--line)'};padding-left:10px;margin:8px 0"><span class="mute">${esc(m.de)} · ${esc(m.em)}</span><br>${esc(m.texto)}</p>`).join('')}
+ ${c.status!=='encerrado'?`<textarea class="resp" rows="2" maxlength="500" aria-label="Resposta"></textarea>`:''}
+ <div class="acts">${c.status!=='encerrado'?`<button class="btn sm alt" data-ch="responder" data-id="${c.id}" data-papel="${papel}">Responder</button><button class="btn sm ghost" data-ch="encerrar" data-id="${c.id}" data-papel="${papel}">Encerrar</button>`:''}<a class="btn sm ghost" target="_blank" rel="noopener" href="${wa}">WhatsApp</a></div></div>`}
+function renderSuporte(){
+ $$('[data-aba]').forEach(e=>{e.classList.toggle('on',e.dataset.aba===aba);e.setAttribute('aria-pressed',e.dataset.aba===aba)});
+ const cli=aba==='cliente', sel0=$('#sb')?.value, q=$('#squem');
+ if(cli){const c=db.cliente;if(c)q.innerHTML=`<p class="mute">Chamado em nome de <b>${esc(c.nome)}</b>.</p>`;else if(!$('#sn'))q.innerHTML='<label for="sn">Seu nome</label><input id="sn"><label for="st">WhatsApp com DDD</label><input id="st" inputmode="tel">'}
+ else{q.innerHTML=`<label for="sb">Barbeiro</label><select id="sb">${db.barbeiros.filter(b=>b.status==='ativo').map(b=>`<option value="${b.id}">${esc(b.nome)}</option>`).join('')}</select>`;if(sel0&&db.barbeiros.some(b=>b.id===sel0))$('#sb').value=sel0}
+ const bid=$('#sb')?.value;
+ $('#sped').innerHTML='<option value="">Nenhum</option>'+db.pedidos.filter(p=>cli?p.meu:p.barbeiro===bid).map(p=>`<option value="${p.id}">${esc(resumoPed(p))}</option>`).join('');
+ const meus=db.chamados?.filter(c=>cli?c.tipo==='cliente'&&c.meu:c.tipo==='barbeiro'&&c.autor===bid)||[];
+ $('#slista').innerHTML=[...meus].reverse().map(c=>chamadoCard(c,'autor')).join('')||'<p class="mute">Nenhum chamado ainda.</p>'}
+function render(){renderSuporte();renderFid();renderFotos();renderVitrine();renderForm();$('#meus').innerHTML=lista(db.pedidos.filter(p=>p.meu),'c','Você ainda não tem pedidos.');renderBarbeiro();renderAdm()}
+
+const PAGS=[['inicio','Início'],['agendar','Agendar'],['barbeiro','Barbeiro'],['suporte','Suporte'],['gestao','Gestão']];
+let logado=false,destino='gestao';
+function go(id){if(id==='suporte'&&!logado)aba='cliente';if(!logado&&(id==='gestao'||id==='barbeiro')){destino=id;id='entrar'}$$('.page').forEach(e=>e.classList.toggle('on',e.id===id));$$('#nav button').forEach(e=>e.classList.toggle('on',e.dataset.go===id));scrollTo(0,0);render()}
+$('#nav').innerHTML=PAGS.map(([i,n])=>`<button data-go="${i}">${n}</button>`).join('');
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.go)return go(d.go);
+ if(d.aba){if(d.aba==='barbeiro'&&!logado){aba='barbeiro';destino='suporte';return go('entrar')}aba=d.aba;return renderSuporte()}
+ if(d.ch){const card=t.closest('.card'),txt=card.querySelector('.resp')?.value.trim();db=load();const c=db.chamados.find(x=>x.id===d.id);if(!c||c.status==='encerrado')return render();
+  if(d.ch==='encerrar')c.status='encerrado';else{if(!txt)return toast('Escreva a resposta.');const adm=d.papel==='adm';c.msgs.push({de:adm?'Suporte':c.nome,texto:txt,em:agoraTxt()});c.status=adm?'respondido':'aberto'}
+  save();return render()}
+ if(d.premio){premio=d.premio;return renderFid()}
+ if(t.id==='simular'){if(!db.cliente)return toast('Faça um pedido primeiro para criar o cadastro do cliente.');db.cortesTeste=(db.cortesTeste||0)+9;save();render();return toast('9 cortes fictícios somados ao cadastro do cliente.')}
+ if(t.id==='trocar'){delete db.cliente;delete db.cortesTeste;fotos.C=[];selfieUI('C');save();return render()}
+ if(d.svc){const k=d.svc;sel.itens=sel.itens.includes(k)?sel.itens.filter(x=>x!==k):k==='protese'?[k]:[...sel.itens.filter(x=>x!=='protese'),k];return renderForm()}
+ if(d.hora){sel.hora=+d.hora;return renderForm()}
+ const eu=db.barbeiros.find(x=>x.id===$('#eu').value);
+ if(d.dia){const i=+d.dia;eu.dias=eu.dias.includes(i)?eu.dias.filter(x=>x!==i):[...eu.dias,i]}
+ else if(d.folga)eu.folgas=eu.folgas.filter(f=>f!==d.folga);
+ else if(d.eq)db.barbeiros.find(x=>x.id===d.id).status=d.eq;
+ else if(d.unbloq)db.bloqueios.splice(+d.unbloq,1);
+ else if(t.id==='bloq'){const x={barbeiro:$('#xq').value,data:$('#xd').value,de:$('#xa').value,ate:$('#xb').value};if(!x.data||x.de>=x.ate)return toast('Informe a data e um intervalo válido.');db.bloqueios.push(x)}
+ else if(d.act){
+  db=load();const p=db.pedidos.find(x=>x.id===d.id);if(!p)return;
+  const aceito=['aceito','caminho'].includes(p.status), valor=brl(p.servico*db.cfg.multa/100);
+  const de={aceitar:['aguardando'],recusar:['aguardando'],sair:['aceito'],higiene:['caminho'],avaliar:['concluido'],concluir:['caminho'],cancelarB:['aceito','caminho'],cancelarC:ATIVOS,cancelarA:ATIVOS}[d.act];
+  if(!de.includes(p.status)){render();return toast('Este pedido mudou. Confira o status atual.')}
+  if(d.act==='aceitar')p.status='aceito';
+  if(d.act==='sair'){if(!p.selfieB)return toast('Tire a selfie deste atendimento antes de sair.');p.status='caminho'}
+  if(d.act==='higiene'){if([...t.closest('.card').querySelectorAll('.hig')].some(c=>!c.checked))return toast('Marque todos os itens de higiene.');p.higiene=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+  if(d.act==='avaliar'){const c=t.closest('.card'),n=+c.querySelector('.nota').value;if(!n)return toast('Escolha uma nota de 1 a 5.');if(p.nota)return;p.nota=n;p.coment=c.querySelector('.coment').value.trim()}
+  if(d.act==='concluir'){if(!p.higiene)return toast('Confirme a higienização primeiro.');p.status='concluido'}
+  if(d.act==='recusar'){p.recusas.push(p.barbeiro);delete p.selfieB;const n=candidatos(p.data,p.ini,p.dur,p.coord,p.recusas,p.id)[0];
+   if(n){p.barbeiro=n.b.id;p.taxa=Math.round(n.km*10)/10*db.cfg.km;p.total=p.servico+p.taxa;p.obs='Repassado; valor do deslocamento atualizado'}else{p.status='cancelado';p.obs='Nenhum barbeiro disponível; sem custo'}}
+  if(d.act==='cancelarA'){p.status='cancelado';p.obs='Cancelado pela gestão'}
+  if(d.act==='cancelarC'){if(aceito&&!confirm(`O barbeiro já aceitou. Cancelar gera compensação de ${valor}. Continuar?`))return;p.status='cancelado';p.obs=aceito?`Cliente cancelou: deve ${valor}`:'Cliente cancelou sem custo'}
+  if(d.act==='cancelarB'){if(!confirm(`Cancelar gera advertência e ${valor} de compensação ao cliente. Continuar?`))return;p.status='cancelado';p.obs=`Barbeiro cancelou: cliente tem ${valor} a receber`;db.barbeiros.find(x=>x.id===p.barbeiro).adv++}
+ }else return;
+ save();render()});
+
+document.addEventListener('change',async e=>{
+ const t=e.target,d=t.dataset;
+ if(d.site!==undefined){try{if(t.files[0]){const url=await ampliar(t.files[0]);db.fotosSite=db.fotosSite||[];db.fotosSite[+d.site]=url;if(save())toast('Foto adicionada ao site.');render()}}catch(x){toast('Não consegui ler essa imagem.')}return}
+ if(d.fid!==undefined){db.cfg.fid=t.checked;save();return render()}
+ if(d.selfieb){try{if(t.files[0]){const u=await reduzir(t.files[0]);db=load();const p=db.pedidos.find(x=>x.id===d.selfieb);if(p&&p.status==='aceito'){p.selfieB=u;save();render()}}}catch(x){toast('Não consegui ler essa imagem.')}return}
+ if(d.f){const g=d.f[0];try{if(t.files[0]){fotos[g][+d.f[1]]=await reduzir(t.files[0]);selfieUI(g)}}catch(x){toast('Não consegui ler essa imagem. Tente outra foto.')}return}
+ if(t.id==='bairro'){sel.gps=null;$('#gpsmsg').textContent='';return renderForm()}
+ if(t.id==='data')return renderForm();
+ if(t.id==='eu')return renderBarbeiro();
+ if(t.id==='sb')return renderSuporte();
+ if(['sped','sassunto','smsg','sn','st'].includes(t.id)||t.classList.contains('resp'))return;
+ const eu=db.barbeiros.find(x=>x.id===$('#eu').value);
+ if(d.b==='folga'){if(t.value&&!eu.folgas.includes(t.value))eu.folgas.push(t.value)}
+ else if(d.b)eu[d.b]=t.value;
+ else if(d.preco)db.cfg.precos[d.preco]=Math.max(0,+t.value||0);
+ else if(d.cfg)db.cfg[d.cfg]=['km','multa'].includes(d.cfg)?Math.max(0,+t.value||0):t.value.trim();
+ else return;
+ save();render()});
+
+$('#gps').onclick=()=>{const m=$('#gpsmsg');if(!navigator.geolocation)return m.textContent='Localização indisponível; use o bairro.';m.textContent='Localizando…';
+ navigator.geolocation.getCurrentPosition(p=>{const c=[p.coords.latitude,p.coords.longitude];if(km(c,BAIRROS.Centro)>25)return m.textContent='Você parece estar fora de Feira de Santana; use o bairro.';sel.gps=c;m.textContent='Localização usada no cálculo.';renderForm()},()=>m.textContent='Não foi possível localizar; use o bairro.',{timeout:8000})};
+
+const telOk=v=>v.replace(/\D/g,'').length>=10;
+$('#f').onsubmit=e=>{e.preventDefault();db=load();renderForm();
+ let nome=$('#nome').value.trim(),tel=$('#tel').value.trim();const rua=$('#rua').value.trim(),data=$('#data').value;
+ if(!sel.itens.length||sel.hora==null)return toast('Escolha o serviço e um horário livre.');
+ if(!rua)return toast('Informe o endereço.');
+ let cl=db.cliente;
+ if(!cl){if(!nome||!telOk(tel))return toast('Preencha nome e WhatsApp com DDD.');
+  if(!cpfOk($('#cpf').value))return toast('CPF inválido. Confira os números.');
+  if(!completas('C'))return toast('Envie as três selfies do cadastro.');
+  cl={nome,tel,cpf:$('#cpf').value.replace(/\D/g,''),fotos:[...fotos.C]}}
+ if(db.cfg.fid!==false&&db.cliente&&fidelidade().livres>0&&!premio)return toast('Escolha o seu brinde: pigmentação ou sobrancelha.');
+ if(!$('#ok').checked)return toast('Aceite a política para continuar.');
+ const dur=duracao(sel.itens),coord=local(),c=candidatos(data,sel.hora,dur,coord)[0],servico=preco(sel.itens),taxa=Math.round(c.km*10)/10*db.cfg.km;
+ db.cliente=cl;
+ db.pedidos.push({id:uid(),meu:true,cliente:cl.cpf,brinde:db.cfg.fid!==false&&fidelidade().livres>0?premio:'',nome:cl.nome,tel:cl.tel,cpf:cpfOculto(cl.cpf),rua,bairro:$('#bairro').value,coord,data,ini:sel.hora,dur,itens:[...sel.itens],servico,taxa,total:servico+taxa,pag:$('#pag').value,barbeiro:c.b.id,status:'aguardando',recusas:[],fotos:[...cl.fotos],obs:''});
+ premio='';save();sel.hora=null;render();toast('Pedido enviado para '+c.b.nome+'. Acompanhe em "Meus pedidos".')};
+
+$('#fs').onsubmit=e=>{e.preventDefault();db=load();const cli=aba==='cliente',texto=$('#smsg').value.trim(),b=db.barbeiros.find(x=>x.id===$('#sb')?.value);
+ if(!cli&&!logado)return;
+ const nome=cli?(db.cliente?.nome||$('#sn').value.trim()):b?.nome, tel=cli?(db.cliente?.tel||$('#st').value.trim()):b?.tel;
+ if(!nome||!tel||!telOk(tel))return toast('Informe nome e WhatsApp com DDD.');
+ if(!texto)return toast('Escreva a mensagem.');
+ db.chamados=db.chamados||[];const num=db.chamados.length+1;
+ db.chamados.push({id:uid(),num,tipo:aba,meu:cli,autor:cli?'':b.id,nome,tel,assunto:$('#sassunto').value,pedido:$('#sped').value,status:'aberto',msgs:[{de:nome,texto,em:agoraTxt()}]});
+ save();$('#smsg').value='';render();toast('Chamado #'+num+' aberto.')};
+
+$('#fp').onsubmit=e=>{e.preventDefault();db=load();const nome=$('#pn').value.trim(),tel=$('#pt').value.trim();
+ if(!nome||!telOk(tel)||!completas('B')||!$('#pok').checked)return toast('Preencha nome, WhatsApp, as três selfies e aceite a política.');
+ db.barbeiros.push({id:uid(),nome,tel,bairro:$('#pb').value,dias:[1,2,3,4,5,6],ini:'14:00',fim:'20:00',folgas:[],status:'pendente',adv:0,fotos:[...fotos.B]});
+ save();fotos.B=[];selfieUI('B');e.target.reset();render();toast('Cadastro enviado. Aprove em Gestão → Equipe.')};
+
+$('#fl').onsubmit=e=>{e.preventDefault();if($('#lu').value.trim().toLowerCase()!=='professor'||$('#ls').value!=='BarberGo2026')return toast('Usuário ou senha incorretos.');logado=true;e.target.reset();go(destino)};
+$('#bairro').innerHTML=$('#pb').innerHTML=Object.keys(BAIRROS).map(n=>`<option>${n}</option>`).join('');
+{const h=new Date();$('#data').min=iso(h);if(h.getHours()>=18)h.setDate(h.getDate()+1);$('#data').value=iso(h)}
+addEventListener('storage',e=>{if(e.key===KEY){const antes=new Set(db.pedidos.filter(p=>p.higiene).map(p=>p.id));db=load();render();if(db.pedidos.some(p=>p.meu&&p.higiene&&!antes.has(p.id)))toast('Barber Go: materiais higienizados para o seu atendimento.')}});
+selfieUI('C');selfieUI('B');go('inicio');
+</script>
+</body>
+</html>
